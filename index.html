@@ -46,7 +46,7 @@
       <div class="wrap">
         <p class="eyebrow">Case file · Premium Prints Pte. Ltd.</p>
         <h1>FIN7 Adversary Emulation: <span class="title-rest">Attack, Detect, Investigate</span></h1>
-        <p class="lede">Premium Prints Pte. Ltd., a fictional four-person Singapore 3D-printing startup that had just won a $100K grant and a National Day Parade tender, is attacked, detected, and reconstructed in one simulated FIN7-style intrusion.</p>
+        <p class="lede">Built a multi-host Active Directory and ELK lab to emulate a FIN7-style intrusion, author six Elastic detection rules, and reconstruct the attack from Windows forensic artefacts — staged against fictional Singapore 3D-printing SME Premium Prints Pte. Ltd.</p>
         <p class="badge">Simulated Lab · CFCI Coursework · Dec 2026</p>
         <ul class="stats">
           <li>
@@ -70,7 +70,6 @@
             <p class="stat-sub">Offense · SOC · DFIR</p>
           </li>
         </ul>
-        <p class="fine">Fourteen techniques are the intrusion itself: twelve executed, and two log-clearing attempts that failed. The matrix and the Navigator layer also record OSINT (T1591.004) and four techniques used only to validate rules. The artefact window is 19:05:15–19:20:29 UTC on 10 Dec 2026. The 21m 23s figure is the end-to-end exercise run recorded for this lab.</p>
       </div>
     </section>
 
@@ -133,7 +132,7 @@
           <figure class="diagram-card">
             <figcaption id="path-caption">Six-stage attack path</figcaption>
             <svg class="diagram" viewBox="0 0 440 800" role="img" aria-labelledby="path-caption path-desc">
-              <desc id="path-desc">Six stages. 1 Recon: open-source picture of Premium Prints, including a $100K grant and an NDP tender. T1591.004. 2 Initial access: spearphishing Word document; DDE starts PowerShell. T1566.001 and T1559.002. 3 Foothold and enumeration: PowerShell shell, local discovery, and a plaintext database credentials file. Passwords are redacted. T1059.001, T1057, T1033, T1005. 4 Active Directory and lateral movement: domain users and groups, Kerberoast of svc_ppdb with RC4-HMAC 0x17, domain account reuse, SSH to Ubuntu. T1087.002, T1069.002, T1558.003, T1078.002, T1021.004. 5 Collection and exfiltration: MySQL customer_data dumped, a screen capture, and a Netcat transfer. T1005 and T1113. 6 Failed cleanup: log clearing on Windows and Linux failed because the account lacked privilege. T1070.001 and T1070.002.</desc>
+              <desc id="path-desc">Six stages. 1 Recon: open-source picture of Premium Prints, including a $100K grant and an NDP tender. T1591.004. 2 Initial access: spearphishing Word document; DDE starts PowerShell. T1566.001 and T1559.002. 3 Foothold and enumeration: PowerShell shell, local discovery, and a plaintext database credentials file harvested, passwords omitted. T1059.001, T1057, T1033, T1005. 4 Active Directory and lateral movement: domain users and groups, Kerberoast of svc_ppdb with RC4-HMAC 0x17, domain account reuse, SSH to Ubuntu. T1087.002, T1069.002, T1558.003, T1078.002, T1021.004. 5 Collection and exfiltration: MySQL customer_data dumped, a screen capture, and a Netcat transfer. T1005 and T1113. 6 Failed cleanup: log clearing on Windows and Linux failed because the account lacked privilege. T1070.001 and T1070.002.</desc>
               <line class="rail" x1="28" y1="40" x2="28" y2="692"></line>
               <g>
                 <circle class="node-dot" cx="28" cy="40" r="14"></circle>
@@ -156,8 +155,8 @@
                 <text class="mono num" x="28" y="276" text-anchor="middle" dominant-baseline="central">03</text>
                 <text class="title" x="56" y="282">Foothold and enumeration</text>
                 <text class="body" x="56" y="308">PowerShell shell, then local discovery.</text>
-                <text class="body" x="56" y="330">Plaintext database credentials file.</text>
-                <text class="body" x="56" y="352">Passwords are [REDACTED].</text>
+                <text class="body" x="56" y="330">Plaintext database credentials file</text>
+                <text class="body" x="56" y="352">harvested (passwords omitted).</text>
                 <text class="mono tech" x="56" y="376">T1059.001 · T1057 · T1033 · T1005</text>
               </g>
               <g>
@@ -197,11 +196,12 @@
       <div class="wrap">
         <p class="eyebrow">03 — Matrix</p>
         <h2>The same intrusion, seen three ways</h2>
-        <p class="lede">Each technique is what the offense actually did, what Elastic did about it, and what the Windows timeline can prove. Hits and gaps are both on purpose. T1078.002 was executed and left no alert and no artefact. T1070.001 and T1070.002 were attempted and failed.</p>
+        <p class="lede">Each technique is what the offense actually did, what Elastic did about it, and what the Windows timeline can prove. Fourteen techniques were carried through the intrusion: 12 executed, including the T1078.002 blind spot, and 2 failed cleanup attempts. This matrix has 19 rows. The five beyond that 14 are pre-compromise OSINT (T1591.004) and four techniques used only to validate rules.</p>
         <ul class="legend">
           <li><span class="swatch swatch-detected" aria-hidden="true"></span> Detected</li>
           <li><span class="swatch swatch-gap" aria-hidden="true"></span> Partial coverage</li>
           <li><span class="swatch swatch-blind" aria-hidden="true"></span> Blind spot</li>
+          <li><span class="swatch swatch-failed" aria-hidden="true"></span> Pre-compromise</li>
           <li><span class="swatch swatch-failed" aria-hidden="true"></span> Failed, or a rule test</li>
         </ul>
         <div class="pills" id="matrix-pills" role="group" aria-label="Filter techniques">
@@ -229,7 +229,7 @@
 
         <div class="block-head">
           <h3>Forensic timeline</h3>
-          <p class="lede">Built from the cleaned CSV. Event IDs 4103 and 4104 are PowerShell Operational: module logging and script-block logging, not Sysmon. ShimCache stamps of 2017-09-29 on WINWORD.EXE, net.exe, and powershell.exe are binary timestamps, not execution during this exercise. The $MFT row at 18:21:30 UTC is the simulated WINWORD.EXE landing in C:\Temp before the evidence window. The active window runs from the first 4104 to the 4769 on the domain controller: 15 minutes 14 seconds.</p>
+          <p class="lede">Built from the cleaned CSV. Event IDs 4103 and 4104 are PowerShell Operational: module logging and script-block logging, not Sysmon. ShimCache stamps of 2017-09-29 on WINWORD.EXE, net.exe, and powershell.exe are binary timestamps, not execution during this exercise. The $MFT row at 18:21:30 UTC is the simulated WINWORD.EXE landing in C:\Temp before the evidence window. The active chain is 15m 14s, from the first 4104 at 19:05:15 UTC to the 4769 at 19:20:29 UTC. The 21m 23s figure on the hero is the end-to-end exercise run recorded for this lab, not a second artefact window.</p>
         </div>
         <div class="pills" id="timeline-pills" role="group" aria-label="Filter the timeline">
           <button type="button" data-filter="all" aria-pressed="true">All</button>
@@ -265,7 +265,7 @@
         <article class="act" id="act-1">
           <p class="act-kicker">Act 1</p>
           <h3>Breach Point (Offense)</h3>
-          <p>Premium Prints is fictional. The lab used the grant and the National Day Parade tender as the open-source pretext, then phished the Accounts lead. A Word document used DDE to start PowerShell. Metasploit showed Meterpreter session 1 as Aaron on DESKTOP-FT4BEJK, PID 2552. Local discovery followed. A plaintext database credentials file on that PC — passwords [REDACTED] — led to SSH on Ubuntu 24.04, a dump of the MySQL customer banking database <code>customer_data</code>, a Netcat transfer, and a screen capture.</p>
+          <p>Premium Prints is fictional. The lab used the grant and the National Day Parade tender as the open-source pretext, then phished the Accounts lead. A Word document used DDE to start PowerShell. Metasploit showed Meterpreter session 1 as Aaron on DESKTOP-FT4BEJK, PID 2552. Local discovery followed. A plaintext database credentials file harvested on that PC (passwords omitted) led to SSH on Ubuntu 24.04, a dump of the MySQL customer banking database <code>customer_data</code>, a Netcat transfer, and a screen capture.</p>
           <p>Windows event-log clearing and Linux log clearing were both attempted. Both failed. The account could not do it.</p>
           <p class="subhead">Remediation, in the order recorded</p>
           <ol>
@@ -351,7 +351,7 @@
             </button>
             <figcaption>
               <span class="cap-title">MySQL monitor on Ubuntu 24.04</span>
-              The banner is MySQL 8.0.46 on Ubuntu 24.04.4 after a login to the <code>customer_data</code> database. The password was typed at the prompt and is [REDACTED].
+              The banner is MySQL 8.0.46 on Ubuntu 24.04.4 after a login to the <code>customer_data</code> database. The password was typed at the prompt and is omitted here.
             </figcaption>
           </figure>
 

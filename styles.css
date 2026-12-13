@@ -176,10 +176,11 @@ a:hover {
 
 .hero .lede {
   margin-top: 1.1rem;
-  max-width: 46rem;
+  max-width: 48rem;
   color: var(--soft);
   font-size: 1.125rem;
   line-height: 1.55;
+  text-wrap: balance;
 }
 
 .badge {
@@ -487,7 +488,8 @@ caption {
 .matrix tr[data-status="gap"] td:first-child { box-shadow: inset 3px 0 0 var(--gap), 1px 0 0 var(--line); }
 .matrix tr[data-status="blind"] td:first-child { box-shadow: inset 3px 0 0 var(--blind), 1px 0 0 var(--line); }
 .matrix tr[data-status="failed"] td:first-child,
-.matrix tr[data-status="tested"] td:first-child { box-shadow: inset 3px 0 0 var(--slate), 1px 0 0 var(--line); }
+.matrix tr[data-status="tested"] td:first-child,
+.matrix tr[data-status="pre"] td:first-child { box-shadow: inset 3px 0 0 var(--slate), 1px 0 0 var(--line); }
 
 .tech-id {
   display: block;
@@ -520,7 +522,8 @@ caption {
 .status-gap { color: var(--gap-text); }
 .status-blind { color: var(--blind-text); }
 .status-failed,
-.status-tested { color: var(--muted); }
+.status-tested,
+.status-pre { color: var(--muted); }
 
 .timeline .time,
 .timeline .source {
@@ -1069,6 +1072,7 @@ dialog::backdrop {
     fill: #555 !important;
   }
 
+  .status-pre { color: #334155 !important; }
   .status-detected { color: #166534 !important; }
   .status-gap,
   .outcome-test,

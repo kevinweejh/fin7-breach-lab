@@ -15,7 +15,7 @@ Canonical URL: [https://labs.codebykevin.dev/fin7-breach-lab/](https://labs.code
 - Eight lab screenshots, with a dialog for a closer look
 - An ATT&CK Navigator layer (`downloads/attack-layer.json`, format 4.5, enterprise-attack 20.1)
 
-The intrusion count on the hero is 14 techniques: 12 executed, and 2 log-clearing attempts that failed. The matrix and the Navigator layer also include OSINT (`T1591.004`) and four techniques that exist so the detection rules could be validated.
+The intrusion count on the hero is 14 techniques: 12 executed, and 2 log-clearing attempts that failed. The matrix has 19 rows. Beyond those 14 it includes pre-compromise OSINT (`T1591.004`, slate, not a host-detection gap) and four techniques that exist so the detection rules could be validated.
 
 ## Layout
 
@@ -54,7 +54,7 @@ In [MITRE ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/), c
 
 ## Intentionally absent
 
-Cohort and module identifiers, lab passwords, and copy-pasteable exploit command lines are not in this repo. Where a password has to be mentioned, it is `[REDACTED]`. Screenshots are the original lab captures.
+Cohort and module identifiers, lab passwords, and copy-pasteable exploit command lines are not in this repo. Where a password has to be mentioned, the page says it is omitted. Screenshots are the original lab captures.
 
 ## Credits
 

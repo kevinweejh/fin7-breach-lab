@@ -69,7 +69,7 @@
       "tactic": "collection",
       "enabled": true,
       "color": "#f59e0b",
-      "comment": "Executed, partial coverage. Plaintext database credentials file on the Accounts lead PC (passwords [REDACTED]) and a dump of MySQL customer_data on Ubuntu 24.04. No detection rule and no Windows timeline row. MySQL monitor evidence is in the case-file gallery."
+      "comment": "Executed, partial coverage. Plaintext database credentials file on the Accounts lead PC (passwords omitted) and a dump of MySQL customer_data on Ubuntu 24.04. No detection rule and no Windows timeline row. MySQL monitor evidence is in the case-file gallery."
     },
     {
       "techniqueID": "T1087.002",

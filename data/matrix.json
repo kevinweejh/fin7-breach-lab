@@ -4,10 +4,10 @@
       "id": "T1591.004",
       "name": "Identify Roles",
       "tactic": "Reconnaissance",
-      "status": "gap",
-      "badge": "Partial",
+      "status": "pre",
+      "badge": "Pre-compromise",
       "offense": "Open-source recon on fictional Premium Prints: a four-person Singapore 3D-printing startup, a $100K grant, and an NDP tender, used to aim the phish at the Accounts lead.",
-      "soc": "No sensor coverage. The recon did not touch the lab hosts, and none of the six rules describe it.",
+      "soc": "Off-host, before the compromise. No lab sensor was in a position to see it, and none of the six rules describe it.",
       "forensics": "No Windows artefact."
     },
     {
@@ -66,7 +66,7 @@
       "tactic": "Collection",
       "status": "gap",
       "badge": "Partial",
-      "offense": "A plaintext database credentials file on the Accounts lead's PC, then a dump of the MySQL customer_data database (customer banking data). Passwords are [REDACTED].",
+      "offense": "A plaintext database credentials file on the Accounts lead's PC (passwords omitted), then a dump of the MySQL customer_data database (customer banking data).",
       "soc": "No rule for reading a local credential file. The archive and transfer rule stayed silent and watches different activity.",
       "forensics": "No timeline row for the credentials file or the dump. The gallery shows a MySQL monitor session on Ubuntu 24.04.4 (server 8.0.46) against customer_data."
     },
