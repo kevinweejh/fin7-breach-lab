@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FIN7 Adversary Emulation: Attack, Detect, Investigate</title>
+  <meta name="description" content="Premium Prints, a fictional Singapore startup, is attacked, detected, and reconstructed in a simulated FIN7-style lab. CFCI coursework, December 2026.">
+  <meta name="author" content="Kevin">
+  <meta name="theme-color" content="#09090b">
+  <link rel="canonical" href="https://labs.codebykevin.dev/fin7-breach-lab/">
+  <meta property="og:site_name" content="codebykevin.dev">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="FIN7 Adversary Emulation: Attack, Detect, Investigate">
+  <meta property="og:description" content="Premium Prints, a fictional Singapore startup, is attacked, detected, and reconstructed in a simulated FIN7-style lab. CFCI coursework, December 2026.">
+  <meta property="og:url" content="https://labs.codebykevin.dev/fin7-breach-lab/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="FIN7 Adversary Emulation: Attack, Detect, Investigate">
+  <meta name="twitter:description" content="Premium Prints, a fictional Singapore startup, is attacked, detected, and reconstructed in a simulated FIN7-style lab. CFCI coursework, December 2026.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2309090b'/%3E%3Cpath d='M8 22V10h2.4l5.6 8.2V10H18v12h-2.4L10 13.8V22z' fill='%23fafafa'/%3E%3C/svg%3E">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="identity" aria-label="Site">
+        <a class="brand" href="https://codebykevin.dev">← codebykevin.dev</a>
+        <a href="https://labs.codebykevin.dev">Labs</a>
+      </nav>
+      <nav class="jumps" aria-label="On this page">
+        <a href="#overview">Overview</a>
+        <a href="#matrix">Matrix</a>
+        <a href="#acts">Acts</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#downloads">Downloads</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <section class="hero" id="overview">
+      <div class="wrap">
+        <p class="eyebrow">Case file · Premium Prints Pte. Ltd.</p>
+        <h1>FIN7 Adversary Emulation: <span class="title-rest">Attack, Detect, Investigate</span></h1>
+        <p class="lede">Premium Prints Pte. Ltd., a fictional four-person Singapore 3D-printing startup that had just won a $100K grant and a National Day Parade tender, is attacked, detected, and reconstructed in one simulated FIN7-style intrusion.</p>
+        <p class="badge">Simulated Lab · CFCI Coursework · Dec 2026</p>
+        <ul class="stats">
+          <li>
+            <p class="stat-value">14</p>
+            <p class="stat-label">ATT&amp;CK techniques</p>
+            <p class="stat-sub">12 executed</p>
+          </li>
+          <li>
+            <p class="stat-value">6</p>
+            <p class="stat-label">Elastic KQL rules</p>
+            <p class="stat-sub">4 live alerts</p>
+          </li>
+          <li>
+            <p class="stat-value">15m 14s</p>
+            <p class="stat-label">Captured artefact window</p>
+            <p class="stat-sub">21m 23s total run</p>
+          </li>
+          <li>
+            <p class="stat-value">3</p>
+            <p class="stat-label">Lenses</p>
+            <p class="stat-sub">Offense · SOC · DFIR</p>
+          </li>
+        </ul>
+        <p class="fine">Fourteen techniques are the intrusion itself: twelve executed, and two log-clearing attempts that failed. The matrix and the Navigator layer also record OSINT (T1591.004) and four techniques used only to validate rules. The artefact window is 19:05:15–19:20:29 UTC on 10 Dec 2026. The 21m 23s figure is the end-to-end exercise run recorded for this lab.</p>
+      </div>
+    </section>
+
+    <section class="section" id="topology">
+      <div class="wrap">
+        <p class="eyebrow">02 — Topology</p>
+        <h2>Lab topology and kill chain</h2>
+        <p class="lede">Parts 2 and 3 of the lab sit on <strong>192.168.81.0/24</strong>. The accounts workstation is domain-joined. The database server is <strong>Ubuntu 24.04</strong>. Kibana is where Winlogbeat and Filebeat land. The path underneath is the offense chain, including the cleanup that did not work.</p>
+        <div class="pair">
+          <figure class="diagram-card">
+            <figcaption id="topo-caption">Network topology · 192.168.81.0/24</figcaption>
+            <svg class="diagram" viewBox="0 0 440 856" role="img" aria-labelledby="topo-caption topo-desc">
+              <desc id="topo-desc">Hosts on the 192.168.81.0/24 lab subnet used in Parts 2 and 3. Kali Linux attacker at 192.168.81.50. Accounts workstation PP-ACCOUNTS, hostname DESKTOP-AL87N35, Windows 10 with Sysmon and Winlogbeat. Domain controller DC.mydomain.local with Group Policy PP-SecurityAuditPolicy. Server PP-UBUNTU, Ubuntu 24.04, with SSH, MySQL, and Filebeat. ELK SIEM is Kibana, with winlogbeat and filebeat index patterns. Paths: Kali to the accounts PC for the document and the shell; Kali to Ubuntu over SSH; the accounts PC to the domain controller for Active Directory and Group Policy; Winlogbeat and Filebeat into Kibana.</desc>
+              <g>
+                <rect class="card" x="6" y="8" width="428" height="108" rx="6"></rect>
+                <text class="mono kicker" x="22" y="34">01 · ATTACKER</text>
+                <text class="title" x="22" y="60">Kali Linux</text>
+                <text class="mono body" x="22" y="86">192.168.81.50</text>
+              </g>
+              <g>
+                <rect class="card" x="6" y="132" width="428" height="124" rx="6"></rect>
+                <text class="mono kicker" x="22" y="158">02 · ACCOUNTS WORKSTATION</text>
+                <text class="title" x="22" y="184">PP-ACCOUNTS</text>
+                <text class="mono body" x="22" y="210">DESKTOP-AL87N35</text>
+                <text class="body" x="22" y="234">Windows 10 · Sysmon · Winlogbeat</text>
+              </g>
+              <g>
+                <rect class="card" x="6" y="272" width="428" height="124" rx="6"></rect>
+                <text class="mono kicker" x="22" y="298">03 · DOMAIN CONTROLLER</text>
+                <text class="title" x="22" y="324">DC.mydomain.local</text>
+                <text class="body" x="22" y="350">Active Directory</text>
+                <text class="mono body" x="22" y="374">GPO PP-SecurityAuditPolicy</text>
+              </g>
+              <g>
+                <rect class="card" x="6" y="412" width="428" height="124" rx="6"></rect>
+                <text class="mono kicker" x="22" y="438">04 · SERVER</text>
+                <text class="title" x="22" y="464">PP-UBUNTU</text>
+                <text class="body" x="22" y="490">Ubuntu 24.04</text>
+                <text class="body" x="22" y="514">SSH · MySQL · Filebeat</text>
+              </g>
+              <g>
+                <rect class="card" x="6" y="552" width="428" height="124" rx="6"></rect>
+                <text class="mono kicker" x="22" y="578">05 · SIEM</text>
+                <text class="title" x="22" y="604">ELK stack</text>
+                <text class="body" x="22" y="630">Kibana</text>
+                <text class="mono body" x="22" y="654">winlogbeat-* · filebeat-*</text>
+              </g>
+              <g>
+                <rect class="card" x="6" y="692" width="428" height="150" rx="6"></rect>
+                <text class="mono kicker" x="22" y="716">PATHS</text>
+                <text class="body" x="22" y="744">Kali .50 to the accounts PC: phish, shell</text>
+                <text class="body" x="22" y="768">Kali .50 to Ubuntu 24.04: SSH</text>
+                <text class="body" x="22" y="792">Accounts PC to the DC: AD and GPO</text>
+                <text class="body" x="22" y="816">Winlogbeat and Filebeat into Kibana</text>
+              </g>
+            </svg>
+            <p class="note">The stack is an inventory, not a packet order. Kali at 192.168.81.50 is the emulation host. DESKTOP-AL87N35 is the accounts PC once the domain exists. PP-UBUNTU is the role name for the Ubuntu 24.04 server; the Filebeat agent in the screenshot is named ubuntu. Only 192.168.81.50 is stated as an address because that is the address the evidence records.</p>
+          </figure>
+
+          <figure class="diagram-card">
+            <figcaption id="path-caption">Six-stage attack path</figcaption>
+            <svg class="diagram" viewBox="0 0 440 800" role="img" aria-labelledby="path-caption path-desc">
+              <desc id="path-desc">Six stages. 1 Recon: open-source picture of Premium Prints, including a $100K grant and an NDP tender. T1591.004. 2 Initial access: spearphishing Word document; DDE starts PowerShell. T1566.001 and T1559.002. 3 Foothold and enumeration: PowerShell shell, local discovery, and a plaintext database credentials file. Passwords are redacted. T1059.001, T1057, T1033, T1005. 4 Active Directory and lateral movement: domain users and groups, Kerberoast of svc_ppdb with RC4-HMAC 0x17, domain account reuse, SSH to Ubuntu. T1087.002, T1069.002, T1558.003, T1078.002, T1021.004. 5 Collection and exfiltration: MySQL customer_data dumped, a screen capture, and a Netcat transfer. T1005 and T1113. 6 Failed cleanup: log clearing on Windows and Linux failed because the account lacked privilege. T1070.001 and T1070.002.</desc>
+              <line class="rail" x1="28" y1="40" x2="28" y2="692"></line>
+              <g>
+                <circle class="node-dot" cx="28" cy="40" r="14"></circle>
+                <text class="mono num" x="28" y="40" text-anchor="middle" dominant-baseline="central">01</text>
+                <text class="title" x="56" y="46">Recon</text>
+                <text class="body" x="56" y="72">Open-source picture of Premium Prints.</text>
+                <text class="body" x="56" y="94">A $100K grant and an NDP tender.</text>
+                <text class="mono tech" x="56" y="118">T1591.004</text>
+              </g>
+              <g>
+                <circle class="node-dot" cx="28" cy="156" r="14"></circle>
+                <text class="mono num" x="28" y="156" text-anchor="middle" dominant-baseline="central">02</text>
+                <text class="title" x="56" y="162">Initial access</text>
+                <text class="body" x="56" y="188">Spearphishing Word document.</text>
+                <text class="body" x="56" y="210">DDE is what starts PowerShell.</text>
+                <text class="mono tech" x="56" y="234">T1566.001 · T1559.002</text>
+              </g>
+              <g>
+                <circle class="node-dot" cx="28" cy="276" r="14"></circle>
+                <text class="mono num" x="28" y="276" text-anchor="middle" dominant-baseline="central">03</text>
+                <text class="title" x="56" y="282">Foothold and enumeration</text>
+                <text class="body" x="56" y="308">PowerShell shell, then local discovery.</text>
+                <text class="body" x="56" y="330">Plaintext database credentials file.</text>
+                <text class="body" x="56" y="352">Passwords are [REDACTED].</text>
+                <text class="mono tech" x="56" y="376">T1059.001 · T1057 · T1033 · T1005</text>
+              </g>
+              <g>
+                <circle class="node-dot" cx="28" cy="416" r="14"></circle>
+                <text class="mono num" x="28" y="416" text-anchor="middle" dominant-baseline="central">04</text>
+                <text class="title" x="56" y="422">AD and lateral movement</text>
+                <text class="body" x="56" y="448">Domain users and groups.</text>
+                <text class="body" x="56" y="470">Kerberoast svc_ppdb, RC4-HMAC 0x17.</text>
+                <text class="body" x="56" y="492">Account reuse, then SSH to Ubuntu.</text>
+                <text class="mono tech" x="56" y="516">T1087.002 · T1069.002 · T1558.003</text>
+                <text class="mono tech" x="56" y="536">T1078.002 · T1021.004</text>
+              </g>
+              <g>
+                <circle class="node-dot" cx="28" cy="572" r="14"></circle>
+                <text class="mono num" x="28" y="572" text-anchor="middle" dominant-baseline="central">05</text>
+                <text class="title" x="56" y="578">Collection and exfil</text>
+                <text class="body" x="56" y="604">MySQL customer_data is dumped.</text>
+                <text class="body" x="56" y="626">Screen capture, then a Netcat transfer.</text>
+                <text class="mono tech" x="56" y="650">T1005 · T1113</text>
+              </g>
+              <g>
+                <circle class="node-dot failed" cx="28" cy="692" r="14"></circle>
+                <text class="mono num failed" x="28" y="692" text-anchor="middle" dominant-baseline="central">06</text>
+                <text class="title" x="56" y="698">Failed cleanup</text>
+                <text class="body" x="56" y="724">Log clearing attempted on both hosts.</text>
+                <text class="body" x="56" y="746">Failed. The account lacked privilege.</text>
+                <text class="mono tech" x="56" y="770">T1070.001 · T1070.002</text>
+              </g>
+            </svg>
+            <p class="note">Stage 6 is a failed attempt. The database dump leaves with Netcat; that transfer is not what the Windows staging rule watches, so the rule staying quiet is recorded as a correct silence rather than a miss on 7-Zip or certutil.</p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="matrix">
+      <div class="wrap">
+        <p class="eyebrow">03 — Matrix</p>
+        <h2>The same intrusion, seen three ways</h2>
+        <p class="lede">Each technique is what the offense actually did, what Elastic did about it, and what the Windows timeline can prove. Hits and gaps are both on purpose. T1078.002 was executed and left no alert and no artefact. T1070.001 and T1070.002 were attempted and failed.</p>
+        <ul class="legend">
+          <li><span class="swatch swatch-detected" aria-hidden="true"></span> Detected</li>
+          <li><span class="swatch swatch-gap" aria-hidden="true"></span> Partial coverage</li>
+          <li><span class="swatch swatch-blind" aria-hidden="true"></span> Blind spot</li>
+          <li><span class="swatch swatch-failed" aria-hidden="true"></span> Failed, or a rule test</li>
+        </ul>
+        <div class="pills" id="matrix-pills" role="group" aria-label="Filter techniques">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="detected" aria-pressed="false">Detected</button>
+          <button type="button" data-filter="gaps" aria-pressed="false">Gaps / Blind Spots</button>
+          <button type="button" data-filter="failed" aria-pressed="false">Failed / Tested</button>
+        </div>
+        <p id="matrix-count" class="count" aria-live="polite">Loading techniques.</p>
+        <p class="scroll-hint">Swipe sideways to read every column.</p>
+        <div class="table-scroll">
+          <table class="matrix">
+            <caption>ATT&amp;CK techniques across offense, the Elastic rule and alert, and Windows artefacts.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Technique</th>
+                <th scope="col">Offense (executed)</th>
+                <th scope="col">SOC (Elastic rule and alert)</th>
+                <th scope="col">Forensics (Windows artefact)</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
+
+        <div class="block-head">
+          <h3>Forensic timeline</h3>
+          <p class="lede">Built from the cleaned CSV. Event IDs 4103 and 4104 are PowerShell Operational: module logging and script-block logging, not Sysmon. ShimCache stamps of 2017-09-29 on WINWORD.EXE, net.exe, and powershell.exe are binary timestamps, not execution during this exercise. The $MFT row at 18:21:30 UTC is the simulated WINWORD.EXE landing in C:\Temp before the evidence window. The active window runs from the first 4104 to the 4769 on the domain controller: 15 minutes 14 seconds.</p>
+        </div>
+        <div class="pills" id="timeline-pills" role="group" aria-label="Filter the timeline">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="pre" aria-pressed="false">Pre-window setup</button>
+          <button type="button" data-filter="active" aria-pressed="false">Active window</button>
+        </div>
+        <p id="timeline-count" class="count" aria-live="polite">Loading the timeline.</p>
+        <p class="scroll-hint">Swipe sideways to read every column.</p>
+        <div class="table-scroll">
+          <table class="timeline">
+            <caption>Normalised artefact timeline. Times are as recorded in the CSV, marked UTC.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Time (UTC)</th>
+                <th scope="col">Host</th>
+                <th scope="col">Source</th>
+                <th scope="col">Event</th>
+                <th scope="col">Path or user</th>
+              </tr>
+            </thead>
+            <tbody id="timeline-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="acts">
+      <div class="wrap">
+        <p class="eyebrow">04 — Acts</p>
+        <h2>Three acts, one intrusion</h2>
+        <p class="lede">Offense first, then the detection stack that was added around it, then a read-only look at the disk. The cross-check compared sequence and identity. It did not rewrite clocks to force the tools onto one counter.</p>
+
+        <article class="act" id="act-1">
+          <p class="act-kicker">Act 1</p>
+          <h3>Breach Point (Offense)</h3>
+          <p>Premium Prints is fictional. The lab used the grant and the National Day Parade tender as the open-source pretext, then phished the Accounts lead. A Word document used DDE to start PowerShell. Metasploit showed Meterpreter session 1 as Aaron on DESKTOP-FT4BEJK, PID 2552. Local discovery followed. A plaintext database credentials file on that PC — passwords [REDACTED] — led to SSH on Ubuntu 24.04, a dump of the MySQL customer banking database <code>customer_data</code>, a Netcat transfer, and a screen capture.</p>
+          <p>Windows event-log clearing and Linux log clearing were both attempted. Both failed. The account could not do it.</p>
+          <p class="subhead">Remediation, in the order recorded</p>
+          <ol>
+            <li>Key-based SSH</li>
+            <li>MFA</li>
+            <li>Network segmentation</li>
+            <li>Block DDE with Group Policy</li>
+            <li>SIEM</li>
+            <li>Phishing awareness</li>
+          </ol>
+          <ul class="chips" aria-label="Offense tools">
+            <li>Kali Linux</li>
+            <li>Metasploit</li>
+            <li>DDE</li>
+            <li>SSH</li>
+            <li>MySQL</li>
+            <li>Netcat</li>
+          </ul>
+        </article>
+
+        <article class="act" id="act-2">
+          <p class="act-kicker">Act 2</p>
+          <h3>Breach Trace (SOC Detection)</h3>
+          <p>The lab gained a domain and a SIEM. <code>DC.mydomain.local</code> pushed computer audit settings with the GPO <code>PP-SecurityAuditPolicy</code>, confirmed on DESKTOP-AL87N35 with <code>gpresult /r /scope:computer</code>. <code>auditpol /get /category:*</code> shows Kerberos Service Ticket Operations at Success and Failure, which is why a 4769 exists to catch Kerberoasting. Process Creation is No Auditing, so process telemetry came from Sysmon, using Olaf Hartong’s sysmon-modular configuration, rather than that Windows subcategory.</p>
+          <p>Winlogbeat and Filebeat 8.15.2 shipped events to Kibana (<code>winlogbeat-*</code> and <code>filebeat-*</code>). Six KQL rules sit on <code>winlogbeat-*</code>. Four fired on live activity, one fired on a dummy persistence test, and the staging rule stayed silent.</p>
+          <ul class="chips" aria-label="Detection stack">
+            <li>Active Directory</li>
+            <li>Group Policy</li>
+            <li>Sysmon</li>
+            <li>Winlogbeat</li>
+            <li>Filebeat</li>
+            <li>Kibana</li>
+          </ul>
+          <h4 class="rules-heading" id="rules-heading">Six Elastic KQL rules</h4>
+          <p class="fine">Names, scores, queries, ATT&amp;CK mappings, and analyst notes are read from the export so this page cannot drift from the file.</p>
+          <div id="rules" aria-labelledby="rules-heading">
+            <p class="loading">Loading the six rules from the export.</p>
+          </div>
+          <noscript>
+            <p>JavaScript is off. The six rules, with the KQL and the analyst notes, are in <a href="downloads/rules_export.ndjson">rules_export.ndjson</a>.</p>
+          </noscript>
+        </article>
+
+        <article class="act" id="act-3">
+          <p class="act-kicker">Act 3</p>
+          <h3>Breach Trail (Windows Forensics)</h3>
+          <p>After the intrusion, disk snapshots were attached read-only and non-persistent (VMDK), acquired with FTK Imager, and checked with SHA-256. The hash values are not reprinted. Eric Zimmerman’s EvtxECmd, MFTECmd, PECmd, AmcacheParser, and AppCompatCacheParser produced the artefacts. Timeline Explorer was the review surface. The result is the normalised CSV.</p>
+          <p>From 19:05:15 to 19:20:29 UTC on 10 Dec 2026 the order is: WINWORD.EXE starts powershell.exe (PowerShell 4104), the WINWORD prefetch, whoami, net.exe and net1.exe, an ADSI export of domain users (PowerShell 4103), Get-Content of that export (4104), then a 4769 on the DC for svc_ppdb. That order matches the offense narrative and the live alerts. Nothing in the sequence contradicts them.</p>
+          <p>Two clocks are left as each tool recorded them. Kibana shows the domain-enumeration alert at 10 Dec 2026 13:53:44 and the Kerberoasting <code>event.created</code> at 14:07:14. The Filebeat <code>ssh_login</code> is 9 Dec 2026 07:58:44. The CSV is labelled UTC and places the matching artefact types at 19:07:21 and 19:20:29 the same calendar day as the alerts. The cross-check matched technique, host, account, and order. It did not rebase one clock onto the other.</p>
+          <p>C:\Temp\WINWORD.EXE is a simulated binary placed for the DDE delivery, including the $MFT create at 18:21:30 UTC, before this window. What the image does not hold is in Limitations.</p>
+          <ul class="chips" aria-label="Forensic tools">
+            <li>FTK Imager</li>
+            <li>EvtxECmd</li>
+            <li>MFTECmd</li>
+            <li>PECmd</li>
+            <li>AmcacheParser</li>
+            <li>AppCompatCacheParser</li>
+            <li>Timeline Explorer</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="evidence">
+      <div class="wrap">
+        <p class="eyebrow">05 — Evidence</p>
+        <h2>Authentic lab evidence</h2>
+        <p class="lede">Eight screenshots from the exercise, unchanged. Captions name what is actually in the frame. Open one for a closer look. Exploit command lines are left in the original capture and are not transcribed here.</p>
+        <div class="gallery">
+          <figure class="evidence">
+            <button type="button" class="shot">
+              <img src="assets/evidence/metasploit-meterpreter-session.png" width="758" height="336" alt="Metasploit session list with Meterpreter session 1 as Aaron on DESKTOP-FT4BEJK, PID 2552." loading="lazy" decoding="async">
+            </button>
+            <figcaption>
+              <span class="cap-title">Meterpreter session on the Part 1 workstation</span>
+              Session 1 is Meterpreter (x64/windows) as Aaron on DESKTOP-FT4BEJK, PID 2552. This is the foothold before the domain rebuild. Command lines from the console are not repeated on this page.
+            </figcaption>
+          </figure>
+
+          <figure class="evidence">
+            <button type="button" class="shot">
+              <img src="assets/evidence/mysql-customer-db-access.png" width="888" height="401" alt="MySQL monitor connected to the customer_data database on Ubuntu 24.04." loading="lazy" decoding="async">
+            </button>
+            <figcaption>
+              <span class="cap-title">MySQL monitor on Ubuntu 24.04</span>
+              The banner is MySQL 8.0.46 on Ubuntu 24.04.4 after a login to the <code>customer_data</code> database. The password was typed at the prompt and is [REDACTED].
+            </figcaption>
+          </figure>
+
+          <figure class="evidence">
+            <button type="button" class="shot">
+              <img src="assets/evidence/gpo-rsop-verification.png" width="533" height="785" alt="gpresult computer scope on DESKTOP-AL87N35 showing PP-SecurityAuditPolicy applied." loading="lazy" decoding="async">
+            </button>
+            <figcaption>
+              <span class="cap-title">PP-SecurityAuditPolicy applied</span>
+              <code>gpresult /r /scope:computer</code> on DESKTOP-AL87N35, a member workstation under OU=PremiumPrints, DC=mydomain, DC=local. PP-SecurityAuditPolicy is in the applied computer GPOs. Policy came from DC.mydomain.local. The console that ran the check is mydomain\ppadmin.
+            </figcaption>
+          </figure>
+
+          <figure class="evidence">
+            <button type="button" class="shot">
+              <img src="assets/evidence/auditpol-categories.png" width="555" height="1231" alt="auditpol category listing with Kerberos Service Ticket Operations set to Success and Failure." loading="lazy" decoding="async">
+            </button>
+            <figcaption>
+              <span class="cap-title">Audit subcategory settings</span>
+              <code>auditpol /get /category:*</code> on the same workstation. Kerberos Service Ticket Operations is Success and Failure. Process Creation is No Auditing, which is why Sysmon carries process creation.
+            </figcaption>
+          </figure>
+
+          <figure class="evidence">
+            <button type="button" class="shot">
+              <img src="assets/evidence/kibana-winlogbeat-sysmon.png" width="1246" height="481" alt="Kibana Discover on winlogbeat with event.code 1 and host DESKTOP-AL87N35." loading="lazy" decoding="async">
+            </button>
+            <figcaption>
+              <span class="cap-title">Winlogbeat process-creation telemetry</span>
+              Discover on <code>winlogbeat-*</code> with query <code>event.code:1</code>. The open document is host DESKTOP-AL87N35, Winlogbeat 8.15.2. The view lists 258 documents. This shows the pipeline, not one intrusion process.
+            </figcaption>
+          </figure>
+
+          <figure class="evidence">
+            <button type="button" class="shot">
+              <img src="assets/evidence/kibana-filebeat-ssh.png" width="1245" height="523" alt="Kibana Discover on filebeat showing an ssh_login from 192.168.81.50." loading="lazy" decoding="async">
+            </button>
+            <figcaption>
+              <span class="cap-title">Filebeat SSH login from Kali</span>
+              Discover on <code>filebeat-*</code> with query <code>event.action: ssh_login</code>. One document in the selected window: 9 Dec 2026, 07:58:44, source IP 192.168.81.50, agent name ubuntu.
+            </figcaption>
+          </figure>
+
+          <figure class="evidence">
+            <button type="button" class="shot">
+              <img src="assets/evidence/kibana-alert-domain-enum.png" width="736" height="779" alt="Kibana alert Domain Account or Group Enumeration, risk score 55, for net1 user /domain." loading="lazy" decoding="async">
+            </button>
+            <figcaption>
+              <span class="cap-title">Domain enumeration alert, risk 55</span>
+              Alert “Domain Account or Group Enumeration”, medium, risk score 55, status open, displayed 10 Dec 2026, 13:53:44. Process name net1.exe. Command line <code>C:\Windows\system32\net1 user /domain</code>.
+            </figcaption>
+          </figure>
+
+          <figure class="evidence">
+            <button type="button" class="shot">
+              <img src="assets/evidence/kibana-alert-kerberoasting.png" width="836" height="1315" alt="Kibana alert for Kerberoasting, event 4769, service svc_ppdb, encryption type 0x17." loading="lazy" decoding="async">
+            </button>
+            <figcaption>
+              <span class="cap-title">Kerberoasting alert, risk 75</span>
+              Alert “Kerberoasting – Service Ticket Request for SPN Account”, risk score 75, displayed 10 Dec 2026, 14:09:59. Event 4769, service svc_ppdb, ticket encryption 0x17 (RC4-HMAC), status 0x0.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="limits">
+      <div class="wrap">
+        <p class="eyebrow">06 — Limits</p>
+        <h2>Limitations and what I’d do differently</h2>
+        <ol class="limits">
+          <li>T1078.002, domain credential reuse, had no detection rule and left no captured timeline artefact. I would add a 4624 Type 3 / Type 10 correlation that follows 4769 requests using RC4.</li>
+          <li>Rule 5, Domain Account or Group Enumeration, matches <code>net.exe</code> and <code>net1.exe</code> with no argument filter. In production I would scope it to domain-enumeration arguments such as <code>/domain</code> and “Domain Admins”, to cut noise from ordinary <code>net</code> use.</li>
+          <li><code>WINWORD.EXE</code> in <code>C:\Temp</code> was a simulated binary for the DDE delivery. Prefetch and PowerShell console history were incomplete. Amcache yielded no significant entries.</li>
+          <li>The lab subnet was rebuilt onto 192.168.81.0/24 when Active Directory and ELK were added between Parts 1 and 2. The Part 1 Meterpreter session is DESKTOP-FT4BEJK as Aaron. The domain workstation in Parts 2 and 3 is DESKTOP-AL87N35.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="downloads">
+      <div class="wrap">
+        <p class="eyebrow">07 — Downloads</p>
+        <h2>Take the artefacts with you</h2>
+        <p class="lede">The rules, the timeline, and the Navigator layer are the same files the page renders. Open the layer in the <a href="https://mitre-attack.github.io/attack-navigator/">MITRE ATT&amp;CK Navigator</a>.</p>
+        <ul class="dl-list">
+          <li>
+            <a href="downloads/rules_export.ndjson" download>
+              <span class="dl-name">rules_export.ndjson</span>
+              <span class="dl-desc">The six Elastic KQL rules exported from Kibana: risk scores, severities, queries, ATT&amp;CK mappings, and analyst notes.</span>
+            </a>
+          </li>
+          <li>
+            <a href="downloads/normalised_timeline.csv" download>
+              <span class="dl-name">normalised_timeline.csv</span>
+              <span class="dl-desc">Cleaned artefact timeline used for the cross-check. Blank padding removed. PowerShell 4103 and 4104 rows labelled PowerShell Operational.</span>
+            </a>
+          </li>
+          <li>
+            <a href="downloads/attack-layer.json" download>
+              <span class="dl-name">attack-layer.json</span>
+              <span class="dl-desc">MITRE ATT&amp;CK Navigator layer, format 4.5, enterprise-attack. Import it and the legend explains every colour.</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="disclaimer">This is a simulated lab exercise completed as coursework at the Centre for Cybersecurity Institute (CFCI) in Singapore in December 2026. Premium Prints Pte. Ltd. is fictional. Nothing on this page is a real-world engagement, a client report, or an official CFCI publication.</p>
+      <p class="credits">Credits: <a href="https://attack.mitre.org/">MITRE ATT&amp;CK</a>, <a href="https://github.com/olafhartong/sysmon-modular">Olaf Hartong’s sysmon-modular</a>, and <a href="https://ericzimmerman.github.io/">Eric Zimmerman’s EZ Tools</a>. Independent portfolio project. Not officially affiliated with CFCI, MITRE, or Elastic.</p>
+      <ul class="footer-links">
+        <li><a href="https://codebykevin.dev">codebykevin.dev</a></li>
+        <li><a href="https://labs.codebykevin.dev">labs.codebykevin.dev</a></li>
+        <li><a rel="me" href="https://www.linkedin.com/in/kevinweejh/">LinkedIn</a></li>
+        <li><a rel="me" href="https://github.com/kevinweejh/fin7-breach-lab">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <dialog id="lightbox" aria-labelledby="lightbox-caption">
+    <form method="dialog" class="lightbox-bar">
+      <button type="submit" class="close">Close</button>
+    </form>
+    <figure>
+      <img id="lightbox-img" alt="">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </dialog>
+</body>
+</html>

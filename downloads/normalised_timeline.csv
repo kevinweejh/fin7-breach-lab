@@ -1,0 +1,14 @@
+Time (UTC),Host,Source,Event,Path or User
+2017-09-29 13:41:33,DESKTOP-AL87N35.mydomain.local,ShimCache,Possible time of file creation/update,C:\Temp\WINWORD.EXE
+2017-09-29 13:41:33,DESKTOP-AL87N35.mydomain.local,ShimCache,Possible time of file creation/update,C:\Windows\system32\net.exe
+2017-09-29 13:43:19,DESKTOP-AL87N35.mydomain.local,ShimCache,Possible time of file creation/update,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+2026-12-10 18:21:30,DESKTOP-AL87N35.mydomain.local,$MFT,"WINWORD.EXE created to simulate the DDE payload delivery, this takes place before the evidence window",C:\Temp\WINWORD.EXE
+2026-12-10 19:05:15,DESKTOP-AL87N35.mydomain.local,PowerShell Operational,Event ID 4104: WINWORD.EXE spawning powershell.exe with an encoded command line,C:\Temp\WINWORD.EXE
+2026-12-10 19:05:16,DESKTOP-AL87N35.mydomain.local,$MFT,Prefetch file for WINWORD.EXE last modified updated,C:\Windows\Prefetch\WINWORD.EXE-C7549393.pf
+2026-12-10 19:05:16,DESKTOP-AL87N35.mydomain.local,Prefetch,Prefetch file for WINWORD.EXE last modified updated,C:\Windows\Prefetch\WINWORD.EXE-C7549393.pf
+2026-12-10 19:06:54,DESKTOP-AL87N35.mydomain.local,Prefetch,"Prefetch file for WHOAMI.EXE last modified updated, possible system user discovery activity",C:\Windows\Prefetch\WHOAMI.EXE-B8288E39.pf
+2026-12-10 19:07:21,DESKTOP-AL87N35.mydomain.local,Prefetch,"Prefetch file for NET.EXE last modified updated, possible domain discovery activity",C:\Windows\Prefetch\NET.EXE-DF44F913.pf
+2026-12-10 19:07:21,DESKTOP-AL87N35.mydomain.local,Prefetch,"Prefetch file for NET1.EXE last modified updated, possible domain discovery activity",C:\Windows\Prefetch\NET1.EXE-849DA590.pf
+2026-12-10 19:14:58,DESKTOP-AL87N35.mydomain.local,PowerShell Operational,Event ID 4103: ADSI query to enumerate and export the list of domain users,C:\Windows\Temp\domain_users.csv
+2026-12-10 19:18:21,DESKTOP-AL87N35.mydomain.local,PowerShell Operational,Event ID 4104: 'Get-Content' ran on exported 'domain_users.csv' file,C:\Windows\Temp\domain_users.csv
+2026-12-10 19:20:29,DC.mydomain.local,Security.evtx,Event ID 4769: Kerberos service ticket requested,svc_ppdb

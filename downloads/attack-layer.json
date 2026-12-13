@@ -1,0 +1,212 @@
+{
+  "name": "Premium Prints — FIN7-style lab (simulated)",
+  "versions": {
+    "attack": "20.1",
+    "navigator": "5.3.2",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Simulated coursework at the Centre for Cybersecurity Institute (CFCI), Singapore, December 2026. Fictional victim: Premium Prints Pte. Ltd., a four-person 3D-printing startup. One FIN7-style intrusion on 192.168.81.0/24 (Ubuntu 24.04), coloured by what offense executed, what Elastic detected, and what Windows forensics could reconstruct. Not a real engagement.",
+  "sorting": 0,
+  "layout": {
+    "layout": "side",
+    "showID": true,
+    "showName": true,
+    "showAggregateScores": false,
+    "countUnscored": false,
+    "aggregateFunction": "average",
+    "expandedSubtechniques": "annotated"
+  },
+  "hideDisabled": false,
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false,
+  "selectVisibleTechniques": false,
+  "techniques": [
+    {
+      "techniqueID": "T1591.004",
+      "tactic": "reconnaissance",
+      "enabled": true,
+      "color": "#f59e0b",
+      "comment": "Executed, partial coverage. OSINT on fictional Premium Prints (four-person Singapore 3D-printing startup, $100K grant, NDP tender) to target the Accounts lead. No lab sensor and no Windows artefact."
+    },
+    {
+      "techniqueID": "T1566.001",
+      "tactic": "initial-access",
+      "enabled": true,
+      "color": "#22c55e",
+      "comment": "Executed and detected. Spearphishing Word attachment. Elastic rule 'Office Application Spawning Encoded PowerShell' (high, risk 73) fired on live activity. Forensic: PowerShell Operational 4104 at 2026-12-10 19:05:15 UTC, WINWORD.EXE spawning powershell.exe, plus prefetch at 19:05:16. The WINWORD.EXE under C:\\Temp was a simulated binary."
+    },
+    {
+      "techniqueID": "T1559.002",
+      "tactic": "execution",
+      "enabled": true,
+      "color": "#f59e0b",
+      "comment": "Executed, partial coverage. DDE in the Word document started PowerShell. No DDE-specific rule; the Office-to-PowerShell rule is mapped to T1566.001 and T1059.001. Same WINWORD.EXE artefacts. Simulated binary under C:\\Temp."
+    },
+    {
+      "techniqueID": "T1059.001",
+      "tactic": "execution",
+      "enabled": true,
+      "color": "#22c55e",
+      "comment": "Executed and detected. PowerShell launched from the document. Meterpreter session 1 as Aaron on DESKTOP-FT4BEJK, PID 2552. Same live rule, risk 73. Forensic 4104 at 19:05:15 UTC, then 4103 at 19:14:58 (ADSI export of domain users) and 4104 at 19:18:21 (Get-Content of that export)."
+    },
+    {
+      "techniqueID": "T1057",
+      "tactic": "discovery",
+      "enabled": true,
+      "color": "#22c55e",
+      "comment": "Executed and detected. 'Local Host Enumeration via Shell Commands' (low, risk 28) fired on live activity and is mapped to T1057. In-window forensic overlap is the whoami prefetch at 19:06:54 UTC. No tasklist, systeminfo, or ipconfig row in the normalised timeline."
+    },
+    {
+      "techniqueID": "T1033",
+      "tactic": "discovery",
+      "enabled": true,
+      "color": "#f59e0b",
+      "comment": "Executed, partial coverage. whoami on the compromised workstation. The local-enumeration rule can match whoami.exe but is mapped only to T1057. Prefetch WHOAMI.EXE at 19:06:54 UTC."
+    },
+    {
+      "techniqueID": "T1005",
+      "tactic": "collection",
+      "enabled": true,
+      "color": "#f59e0b",
+      "comment": "Executed, partial coverage. Plaintext database credentials file on the Accounts lead PC (passwords [REDACTED]) and a dump of MySQL customer_data on Ubuntu 24.04. No detection rule and no Windows timeline row. MySQL monitor evidence is in the case-file gallery."
+    },
+    {
+      "techniqueID": "T1087.002",
+      "tactic": "discovery",
+      "enabled": true,
+      "color": "#22c55e",
+      "comment": "Executed and detected. 'Domain Account or Group Enumeration' (medium, risk 55) fired on live activity. The retained alert shows net1.exe with arguments user /domain. Prefetch NET.EXE and NET1.EXE at 19:07:21 UTC. PowerShell 4103 at 19:14:58 UTC exported domain users to C:\\Windows\\Temp\\domain_users.csv."
+    },
+    {
+      "techniqueID": "T1069.002",
+      "tactic": "discovery",
+      "enabled": true,
+      "color": "#22c55e",
+      "comment": "Executed and detected by the same live net.exe/net1.exe rule, which is mapped here as well as to domain account discovery. The retained screenshot is 'net1 user /domain' (account enumeration). No separate group-command artefact in the timeline."
+    },
+    {
+      "techniqueID": "T1558.003",
+      "tactic": "credential-access",
+      "enabled": true,
+      "color": "#22c55e",
+      "comment": "Executed and detected. Kerberoast of SPN account svc_ppdb, ticket encryption 0x17 RC4-HMAC. Rule 'Kerberoasting – Service Ticket Request for SPN Account' (high, risk 75) fired on event 4769. Forensic: DC.mydomain.local Security.evtx 4769 at 19:20:29 UTC. Kerberos Service Ticket Operations auditing was Success and Failure."
+    },
+    {
+      "techniqueID": "T1078.002",
+      "tactic": "defense-evasion",
+      "enabled": true,
+      "color": "#ef4444",
+      "comment": "Executed, blind spot. The domain credential from the Kerberoast was reused. No detection rule (a 4624 Type 3 or Type 10 correlation after 4769 was not built) and no row in the normalised timeline. Coloured on defense-evasion; the same gap applies wherever this sub-technique sits."
+    },
+    {
+      "techniqueID": "T1021.004",
+      "tactic": "lateral-movement",
+      "enabled": true,
+      "color": "#f59e0b",
+      "comment": "Executed, partial coverage. SSH from Kali 192.168.81.50 to Ubuntu 24.04. No detection rule. Filebeat recorded ssh_login from 192.168.81.50 (agent name ubuntu; retained event 9 Dec 2026 07:58:44). Not in the Windows timeline."
+    },
+    {
+      "techniqueID": "T1113",
+      "tactic": "collection",
+      "enabled": true,
+      "color": "#f59e0b",
+      "comment": "Executed, partial coverage. A screen capture was taken at the end of the intrusion. No Elastic rule and no capture-tool artefact in the normalised timeline."
+    },
+    {
+      "techniqueID": "T1070.001",
+      "tactic": "defense-evasion",
+      "enabled": true,
+      "color": "#64748b",
+      "comment": "Attempted and failed. Windows event log clearing was tried and did not succeed because the account lacked the privilege. The Security and PowerShell logs parsed for the timeline were still present. None of the six rules target log clearing."
+    },
+    {
+      "techniqueID": "T1070.002",
+      "tactic": "defense-evasion",
+      "enabled": true,
+      "color": "#64748b",
+      "comment": "Attempted and failed. Linux log clearing on the Ubuntu host was tried and did not succeed for lack of privilege. Outside the Windows artefact set."
+    },
+    {
+      "techniqueID": "T1543.003",
+      "tactic": "persistence",
+      "enabled": true,
+      "color": "#64748b",
+      "comment": "Not on the intrusion path. Rule 'Suspicious Service or Scheduled Task Creation' (high, risk 70) was validated with a dummy persistence test and fired. It watches 4697, 7045, and 4698."
+    },
+    {
+      "techniqueID": "T1053.005",
+      "tactic": "persistence",
+      "enabled": true,
+      "color": "#64748b",
+      "comment": "Not on the intrusion path. Same dummy persistence test and same rule as T1543.003. No scheduled-task row in the intrusion timeline."
+    },
+    {
+      "techniqueID": "T1560.001",
+      "tactic": "collection",
+      "enabled": true,
+      "color": "#64748b",
+      "comment": "Rule validated by staying silent. 'Suspicious Archive Creation or Outbound Transfer' (medium, risk 50) watches 7z, WinRAR, rar, Compress-Archive, makecab, and certutil encode. That activity did not occur, so the rule correctly produced no alert."
+    },
+    {
+      "techniqueID": "T1048",
+      "tactic": "exfiltration",
+      "enabled": true,
+      "color": "#64748b",
+      "comment": "Same staging rule, correctly silent. The database dump was transferred with Netcat, which this Windows utility rule does not describe. Silence is the result the rule was built to give when those utilities are absent. Netcat itself had no detection."
+    }
+  ],
+  "gradient": {
+    "colors": ["#64748b", "#f59e0b", "#22c55e"],
+    "minValue": 0,
+    "maxValue": 100
+  },
+  "legendItems": [
+    {
+      "label": "Executed and detected",
+      "color": "#22c55e"
+    },
+    {
+      "label": "Executed, forensic artefact or partial coverage",
+      "color": "#f59e0b"
+    },
+    {
+      "label": "Executed, blind spot (no alert or artefact)",
+      "color": "#ef4444"
+    },
+    {
+      "label": "Attempted and failed, or rule validated (test fired or correctly silent)",
+      "color": "#64748b"
+    }
+  ],
+  "metadata": [
+    {
+      "name": "Exercise",
+      "value": "Simulated CFCI coursework, December 2026"
+    },
+    {
+      "name": "Victim",
+      "value": "Premium Prints Pte. Ltd. (fictional)"
+    },
+    {
+      "name": "Subnet",
+      "value": "192.168.81.0/24"
+    },
+    {
+      "name": "Server",
+      "value": "Ubuntu 24.04"
+    }
+  ],
+  "links": [
+    {
+      "label": "Case file",
+      "url": "https://labs.codebykevin.dev/fin7-breach-lab/"
+    },
+    {
+      "label": "MITRE ATT&CK",
+      "url": "https://attack.mitre.org/"
+    }
+  ],
+  "showTacticRowBackground": false,
+  "tacticRowBackground": "#18181b"
+}
