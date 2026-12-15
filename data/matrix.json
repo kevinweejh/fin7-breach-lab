@@ -1,0 +1,194 @@
+{
+  "techniques": [
+    {
+      "id": "T1591.004",
+      "name": "Identify Roles",
+      "tactic": "Reconnaissance",
+      "status": "pre",
+      "badge": "Pre-compromise",
+      "offense": "Open-source recon on fictional Premium Prints: a four-person Singapore 3D-printing startup, a $100K grant, and an NDP tender, used to aim the phish at the Accounts lead.",
+      "soc": "Off-host, before the compromise. No lab sensor was in a position to see it, and none of the six rules describe it.",
+      "forensics": "No Windows artefact."
+    },
+    {
+      "id": "T1566.001",
+      "name": "Spearphishing Attachment",
+      "tactic": "Initial Access",
+      "status": "detected",
+      "badge": "Detected",
+      "offense": "A spearphishing Word document was delivered to the Accounts lead.",
+      "soc": "Office Application Spawning Encoded PowerShell, high, risk 73. Fired on live activity. The rule is also mapped to T1059.001.",
+      "forensics": "10 Dec 2026, 19:05:15 UTC. PowerShell Operational event 4104: WINWORD.EXE spawning powershell.exe. Prefetch and $MFT for WINWORD.EXE at 19:05:16 UTC."
+    },
+    {
+      "id": "T1559.002",
+      "name": "Dynamic Data Exchange",
+      "tactic": "Execution",
+      "status": "gap",
+      "badge": "Partial",
+      "offense": "DDE in the Word document is what started PowerShell.",
+      "soc": "No DDE-specific rule. The Office-to-PowerShell rule covers the child process and is mapped to T1566.001 and T1059.001, not to T1559.002.",
+      "forensics": "The same WINWORD.EXE execution artefacts. DDE is not its own timeline row. The binary under C:\\Temp is a simulated stand-in (see Limitations)."
+    },
+    {
+      "id": "T1059.001",
+      "name": "PowerShell",
+      "tactic": "Execution",
+      "status": "detected",
+      "badge": "Detected",
+      "offense": "PowerShell ran from the document. Metasploit showed Meterpreter session 1 as Aaron on DESKTOP-FT4BEJK, PID 2552.",
+      "soc": "Same live rule as the spearphishing attachment, high, risk 73.",
+      "forensics": "Event 4104 at 19:05:15 UTC. Later in the window: event 4103 at 19:14:58 UTC (an ADSI query writing domain_users.csv) and event 4104 at 19:18:21 UTC (Get-Content on that file). A 2017-09-29 ShimCache stamp for powershell.exe is outside the window and is a binary timestamp, not this execution."
+    },
+    {
+      "id": "T1057",
+      "name": "Process Discovery",
+      "tactic": "Discovery",
+      "status": "detected",
+      "badge": "Detected",
+      "offense": "Local discovery commands ran after the shell.",
+      "soc": "Local Host Enumeration via Shell Commands, low, risk 28. Fired on live activity. It matches tasklist.exe, whoami.exe, systeminfo.exe, or ipconfig.exe when the parent is not explorer.exe, and it is mapped only to T1057.",
+      "forensics": "The in-window prefetch that overlaps this rule is WHOAMI.EXE at 19:06:54 UTC. The normalised timeline has no tasklist.exe, systeminfo.exe, or ipconfig.exe row."
+    },
+    {
+      "id": "T1033",
+      "name": "System Owner/User Discovery",
+      "tactic": "Discovery",
+      "status": "gap",
+      "badge": "Partial",
+      "offense": "User discovery on the compromised workstation with whoami.",
+      "soc": "whoami.exe can match the local-enumeration rule, but that rule is mapped to T1057 only, so T1033 has no mapping of its own.",
+      "forensics": "Prefetch WHOAMI.EXE-B8288E39.pf last modified 19:06:54 UTC."
+    },
+    {
+      "id": "T1005",
+      "name": "Data from Local System",
+      "tactic": "Collection",
+      "status": "gap",
+      "badge": "Partial",
+      "offense": "A plaintext database credentials file on the Accounts lead's PC (passwords omitted), then a dump of the MySQL customer_data database (customer banking data).",
+      "soc": "No rule for reading a local credential file. The archive and transfer rule stayed silent and watches different activity.",
+      "forensics": "No timeline row for the credentials file or the dump. The gallery shows a MySQL monitor session on Ubuntu 24.04.4 (server 8.0.46) against customer_data."
+    },
+    {
+      "id": "T1087.002",
+      "name": "Domain Account",
+      "tactic": "Discovery",
+      "status": "detected",
+      "badge": "Detected",
+      "offense": "Domain account enumeration in MYDOMAIN.",
+      "soc": "Domain Account or Group Enumeration, medium, risk 55. Fired on live activity. The retained alert shows net1.exe with the arguments user /domain. Kibana displays that alert at 10 Dec 2026, 13:53:44.",
+      "forensics": "Prefetch for NET.EXE and NET1.EXE at 19:07:21 UTC. PowerShell Operational 4103 at 19:14:58 UTC: an ADSI query exporting domain users to C:\\Windows\\Temp\\domain_users.csv."
+    },
+    {
+      "id": "T1069.002",
+      "name": "Domain Groups",
+      "tactic": "Discovery",
+      "status": "detected",
+      "badge": "Detected",
+      "offense": "Domain group discovery, done with the domain enumeration activity.",
+      "soc": "The same live rule is mapped to T1069.002 and to T1087.002, and it fires on net.exe or net1.exe with no argument filter. The screenshot that was kept is net1 user /domain, which is account enumeration. A separate group-command alert is not in the gallery.",
+      "forensics": "The NET.EXE and NET1.EXE prefetch pair at 19:07:21 UTC is the host artefact. The timeline has no separate group-name path."
+    },
+    {
+      "id": "T1558.003",
+      "name": "Kerberoasting",
+      "tactic": "Credential Access",
+      "status": "detected",
+      "badge": "Detected",
+      "offense": "Kerberoasting of the SPN account svc_ppdb. The requested ticket used RC4-HMAC, encryption type 0x17.",
+      "soc": "Kerberoasting – Service Ticket Request for SPN Account, high, risk 75. Fired on live activity. Event 4769, service svc_ppdb, ticket encryption 0x17 (RC4-HMAC), status 0x0. Alert time displayed 10 Dec 2026, 14:09:59; event.created 14:07:14.",
+      "forensics": "Security.evtx on DC.mydomain.local, event 4769 at 19:20:29 UTC, account svc_ppdb. The applied audit policy sets Kerberos Service Ticket Operations to Success and Failure, which is what makes this event exist."
+    },
+    {
+      "id": "T1078.002",
+      "name": "Domain Accounts",
+      "tactic": "Defense Evasion",
+      "status": "blind",
+      "badge": "Blind spot",
+      "offense": "The domain credential from the Kerberoast was reused: a valid domain account.",
+      "soc": "No rule for a 4624 Type 3 or Type 10 after the 4769. The Kerberoasting rule's analyst note says to look for that next step, and it was never turned into a detection.",
+      "forensics": "No row in the normalised timeline."
+    },
+    {
+      "id": "T1021.004",
+      "name": "SSH",
+      "tactic": "Lateral Movement",
+      "status": "gap",
+      "badge": "Partial",
+      "offense": "SSH from Kali at 192.168.81.50 to the Ubuntu 24.04 server.",
+      "soc": "No detection rule alerted. Filebeat on the Ubuntu host did record event.action ssh_login from 192.168.81.50. The retained document is 9 Dec 2026, 07:58:44, agent name ubuntu. That proves the pipeline. This page does not merge it into the 10 Dec Windows window.",
+      "forensics": "Not a Windows artefact. Absent from the normalised timeline."
+    },
+    {
+      "id": "T1113",
+      "name": "Screen Capture",
+      "tactic": "Collection",
+      "status": "gap",
+      "badge": "Partial",
+      "offense": "A screen capture was taken at the close of the intrusion.",
+      "soc": "None of the six rules cover screen capture.",
+      "forensics": "No capture-tool artefact in the normalised timeline."
+    },
+    {
+      "id": "T1070.001",
+      "name": "Clear Windows Event Logs",
+      "tactic": "Defense Evasion",
+      "status": "failed",
+      "badge": "Failed",
+      "offense": "Clearing Windows event logs was attempted. It failed because the account did not have the privilege.",
+      "soc": "None of the six rules target log clearing.",
+      "forensics": "The Security and PowerShell logs parsed for this timeline were still there. There is no success artefact for a cleared log."
+    },
+    {
+      "id": "T1070.002",
+      "name": "Clear Linux or Mac System Logs",
+      "tactic": "Defense Evasion",
+      "status": "failed",
+      "badge": "Failed",
+      "offense": "Clearing logs on the Ubuntu host was attempted. It failed, again for lack of privilege.",
+      "soc": "No rule in the set.",
+      "forensics": "Outside the Windows timeline. The failure is the exercise record. Filebeat still had an ssh_login to show."
+    },
+    {
+      "id": "T1543.003",
+      "name": "Windows Service",
+      "tactic": "Persistence",
+      "status": "tested",
+      "badge": "Tested",
+      "offense": "Not used to persist this intrusion. A dummy persistence action was run so the rule could be validated.",
+      "soc": "Suspicious Service or Scheduled Task Creation, high, risk 70. Fired on that test. It watches 4697, 7045, and 4698, and it is mapped to T1543.003 and T1053.005.",
+      "forensics": "No service-creation row in the intrusion timeline."
+    },
+    {
+      "id": "T1053.005",
+      "name": "Scheduled Task",
+      "tactic": "Persistence",
+      "status": "tested",
+      "badge": "Tested",
+      "offense": "Not used on the intrusion path. Covered by the same dummy persistence test as the Windows service technique.",
+      "soc": "Same rule and the same test firing, high, risk 70.",
+      "forensics": "No scheduled-task row in the intrusion timeline."
+    },
+    {
+      "id": "T1560.001",
+      "name": "Archive via Utility",
+      "tactic": "Collection",
+      "status": "tested",
+      "badge": "Silent",
+      "offense": "No 7-Zip, WinRAR, Compress-Archive, makecab, or certutil encode step in the intrusion.",
+      "soc": "Suspicious Archive Creation or Outbound Transfer, medium, risk 50. Stayed silent, which is the correct result. The rule watches those utilities on event.code 1.",
+      "forensics": "No archive-utility artefact in the timeline."
+    },
+    {
+      "id": "T1048",
+      "name": "Exfiltration Over Alternative Protocol",
+      "tactic": "Exfiltration",
+      "status": "tested",
+      "badge": "Silent",
+      "offense": "The database dump was transferred with Netcat. The staging rule does not look for Netcat.",
+      "soc": "The same silent rule is also mapped to T1048. Silence matches the absence of the Windows utilities it watches. Netcat was not given a detection of its own.",
+      "forensics": "The Netcat transfer is not in the Windows timeline."
+    }
+  ]
+}
