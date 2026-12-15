@@ -157,6 +157,31 @@ a:hover {
   letter-spacing: 0.04em;
 }
 
+@media (max-width: 800px) {
+  .topbar-inner {
+    padding-top: 0;
+    padding-bottom: 0;
+    row-gap: 0;
+  }
+
+  .identity,
+  .jumps {
+    gap: 0;
+  }
+
+  .topbar a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.5rem;
+  }
+
+  .brand {
+    min-width: 44px;
+    padding-left: 0;
+  }
+}
+
 .title-rest {
   display: block;
 }
